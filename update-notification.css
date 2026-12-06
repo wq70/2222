@@ -238,7 +238,9 @@
 }
 
 #update-open-log {
-  align-self: center;
+  display: block;
+  width: fit-content;
+  margin: 12px auto;
   color: #985064;
   font: inherit;
   font-size: 13px;

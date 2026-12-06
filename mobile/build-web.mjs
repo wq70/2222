@@ -134,7 +134,7 @@ try {
   fs.writeFileSync(path.join(output, 'index.html'), html);
 
   fs.copyFileSync(path.join(mobile, 'update.js'), path.join(output, 'force-update.js'));
-  const revision = Number(process.env.EPHONE_WEB_REVISION ?? 3);
+  const revision = Number(process.env.EPHONE_WEB_REVISION ?? 4);
   if (!Number.isSafeInteger(revision) || revision < 1) throw new Error('EPHONE_WEB_REVISION must be a positive integer');
   fs.writeFileSync(path.join(output, 'ephone-web-version.json'), JSON.stringify({ revision }) + '\n');
 

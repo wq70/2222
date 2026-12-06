@@ -39,13 +39,14 @@ class UpdateNotification {
   // 创建弹窗HTML
   createNotificationHTML() {
     const updateContent = `
-      <div id="update-release-content"></div>
       <div style="margin-bottom: 15px;"><button id="update-clear-global-css-btn" style="width: 100%; padding: 10px; background: #ff4d4f; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">清除全局自定义CSS (防错位)</button></div>
       <div class="update-item important-note">新手必看：DC解答区 <a href="https://discord.com/channels/1379304008157499423/1443544486796853248" target="_blank" style="color: #4A9EFF;">点击前往</a></div>
       <div class="update-item important-note">强烈建议：安装到主屏幕以获得最佳体验</div>
       <div class="update-item important-note">注意：首次打开最好使用魔法</div>
       <div class="update-item tips">有任何问题请通过DC私信联系 <a href="https://discord.com/users/1353222930875551804" target="_blank" style="color: #4A9EFF;">点击前往</a>，其他渠道可能无法及时回复</div>
       <div class="update-item important-note">使用提示：请留意 API 设置页面的小人菜单，新增功能入口都在这里哦。</div>
+      <a id="update-open-log" href="update-log.html${currentUpdateSection}">查看完整更新日志</a>
+      <div id="update-release-content"></div>
     `;
 
     return `
@@ -63,7 +64,6 @@ class UpdateNotification {
           </div>
           
           <div class="update-notification-footer">
-            <a id="update-open-log" href="update-log.html${currentUpdateSection}">查看完整更新日志</a>
             <button id="update-btn-got-it" class="update-btn update-btn-primary" disabled>
               我知道了 (<span id="countdown">${this.countdownSeconds}</span>s)
             </button>
