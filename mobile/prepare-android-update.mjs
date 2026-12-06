@@ -36,7 +36,8 @@ const outputs = await Promise.all([
   fs.readFile(apkPath),
   zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }),
 ]);
-const apk = { file: `EPhone-${channel}-${versionName}.apk`, versionCode, versionName };
+const apkSuffix = revision > 1 ? `-r${revision}` : '';
+const apk = { file: `EPhone-${channel}-${versionName}${apkSuffix}.apk`, versionCode, versionName };
 const web = { file: `EPhone-web-${versionCode}-${revision}.zip`, revision, apkVersionCode: versionCode };
 await fs.mkdir(outputDir, { recursive: true });
 for (const [index, metadata] of [apk, web].entries()) {
