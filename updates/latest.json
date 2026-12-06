@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "channel": "2222",
+  "applicationId": "io.github.wq70.ephone.fullscreen",
+  "apk": {
+    "file": "EPhone-2222-1.0.5.apk",
+    "versionCode": 6,
+    "versionName": "1.0.5",
+    "sha256": "b327830ad66b8d3e962edb53f3a3933a73e6e7b01983337d0867a7993403a6ed"
+  },
+  "web": {
+    "file": "EPhone-web-6-1.zip",
+    "revision": 1,
+    "apkVersionCode": 6,
+    "sha256": "6519c2fa57b519b96ed0f180b6b58573c6ac0b255e3d5de42675504e1e2eec45"
+  }
+}
