@@ -3,15 +3,15 @@
   "channel": "2222",
   "applicationId": "io.github.wq70.ephone.fullscreen",
   "apk": {
-    "file": "EPhone-2222-1.0.5-r2.apk",
+    "file": "EPhone-2222-1.0.5-r3.apk",
     "versionCode": 6,
     "versionName": "1.0.5",
-    "sha256": "ec5a34e3ec9855e67d66d91ed40ce500524760d7bac020036a0ac1931ddaa32e"
+    "sha256": "21fa56e7eacd513d2389c49c8164a9174cc3e9c12986160a4d7e48f0927517e2"
   },
   "web": {
-    "file": "EPhone-web-6-2.zip",
-    "revision": 2,
+    "file": "EPhone-web-6-3.zip",
+    "revision": 3,
     "apkVersionCode": 6,
-    "sha256": "a5d718f82e900c263f589c95fd7c2aa619d035912900192acb4758673ff69cc0"
+    "sha256": "6122f58f12c99c5ae7e75c6f07ec8c2b0363891178a1cf224a468f517d071b6a"
   }
 }

@@ -1,8 +1,5 @@
-const currentUpdateSection = '#release-20261206';
-const currentUpdateTitle = '12.6 功能更新';
-const updateLogUrl = new URL('update-log.html', document.baseURI);
-const updateScriptVersion = new URL(document.currentScript.src).searchParams.get('v');
-if (updateScriptVersion) updateLogUrl.searchParams.set('v', updateScriptVersion);
+const currentUpdateAnnouncement = document.getElementById('current-update-announcement');
+const currentUpdateSection = currentUpdateAnnouncement ? '#' + currentUpdateAnnouncement.dataset.release : '';
 
 window.openUpdateLog = function (section = currentUpdateSection) {
   const dialog = document.createElement('dialog');
@@ -15,7 +12,9 @@ window.openUpdateLog = function (section = currentUpdateSection) {
     </div>
     <iframe title="更新日志"></iframe>
   `;
-  dialog.querySelector('iframe').src = updateLogUrl.href + section;
+  const logUrl = new URL('update-log.html', document.baseURI);
+  logUrl.hash = section;
+  dialog.querySelector('iframe').src = logUrl.href;
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
   document.body.append(dialog);
   dialog.showModal();
@@ -25,7 +24,7 @@ window.openUpdateLog = function (section = currentUpdateSection) {
 class UpdateNotification {
   constructor() {
     this.storageKey = 'update_notification_dismissed';
-    this.currentVersion = currentUpdateSection.slice(1);
+    this.currentVersion = currentUpdateSection.slice(1) + '-notice-2';
     this.countdownSeconds = 5;
     this.countdownInterval = null;
   }
@@ -40,7 +39,7 @@ class UpdateNotification {
   // 创建弹窗HTML
   createNotificationHTML() {
     const updateContent = `
-      <div id="update-release-content"><p role="status">正在读取本次功能更新…</p></div>
+      <div id="update-release-content"></div>
       <div style="margin-bottom: 15px;"><button id="update-clear-global-css-btn" style="width: 100%; padding: 10px; background: #ff4d4f; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">清除全局自定义CSS (防错位)</button></div>
       <div class="update-item important-note">新手必看：DC解答区 <a href="https://discord.com/channels/1379304008157499423/1443544486796853248" target="_blank" style="color: #4A9EFF;">点击前往</a></div>
       <div class="update-item important-note">强烈建议：安装到主屏幕以获得最佳体验</div>
@@ -54,7 +53,7 @@ class UpdateNotification {
         <div id="update-notification-modal">
           <img src="https://img.baibai.cv/f/mwOEhK/retouch-2026013121094970.png" class="update-decoration-img">
           <div class="update-notification-header">
-            <div class="update-title">${currentUpdateTitle}</div>
+            <div class="update-title"></div>
           </div>
           
           <div class="update-notification-body">
@@ -77,39 +76,24 @@ class UpdateNotification {
     `;
   }
 
-  async populateRelease() {
-    const content = document.getElementById('update-release-content');
-    try {
-      const response = await fetch(updateLogUrl);
-      if (!response.ok) throw new Error('Update log could not be loaded');
-      const log = new DOMParser().parseFromString(await response.text(), 'text/html');
-      const sections = log.querySelectorAll(currentUpdateSection + ' [data-update-section]');
-      if (!sections.length) throw new Error('Current update entry is missing');
-      const list = document.createDocumentFragment();
-      sections.forEach(section => {
-        const heading = document.createElement('h3');
-        heading.className = 'update-divider';
-        heading.textContent = section.querySelector('.section-title').textContent;
-        list.append(heading);
-        section.querySelectorAll('li').forEach(item => {
-          const row = document.createElement('div');
-          row.className = 'update-item';
-          for (const child of item.childNodes) {
-            if (child.nodeName === 'STRONG') {
-              const title = document.createElement('strong');
-              title.textContent = child.textContent;
-              row.append(title);
-            } else {
-              row.append(child.textContent);
-            }
-          }
-          list.append(row);
-        });
+  populateRelease() {
+    const modal = document.getElementById('update-notification-modal');
+    const release = currentUpdateAnnouncement.content;
+    modal.querySelector('.update-title').textContent = release.querySelector('.version-number').textContent;
+    const list = document.createDocumentFragment();
+    release.querySelectorAll('[data-update-section]').forEach(section => {
+      const heading = document.createElement('h3');
+      heading.className = 'update-divider';
+      heading.textContent = section.querySelector('.section-title').textContent;
+      list.append(heading);
+      section.querySelectorAll('li').forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'update-item';
+        row.replaceChildren(...item.cloneNode(true).childNodes);
+        list.append(row);
       });
-      if (content.isConnected) content.replaceChildren(list);
-    } catch {
-      if (content.isConnected) content.textContent = '暂时无法读取更新内容，可以点下方链接查看完整更新日志。';
-    }
+    });
+    modal.querySelector('#update-release-content').append(list);
   }
 
   // 开始倒计时
@@ -322,7 +306,7 @@ class UpdateNotification {
 
   // 显示弹窗
   show() {
-    if (!this.shouldShow()) {
+    if (!currentUpdateAnnouncement || !this.shouldShow()) {
       return;
     }
 
@@ -332,7 +316,7 @@ class UpdateNotification {
 
     // 绑定事件
     this.bindEvents();
-    void this.populateRelease();
+    this.populateRelease();
 
     // 开始倒计时
     this.startCountdown();

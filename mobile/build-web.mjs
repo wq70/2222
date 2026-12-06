@@ -3,6 +3,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { buildSync } from 'esbuild';
+import embedUpdateAnnouncement from '../scripts/embed-update-announcement.js';
 
 const mobile = import.meta.dirname;
 const project = path.dirname(mobile);
@@ -114,7 +115,10 @@ try {
   fs.renameSync(path.join(stage, 'modules'), path.join(output, 'modules'));
 
   const fragments = JSON.parse(fs.readFileSync(path.join(project, 'html-fragments.json'), 'utf8'));
-  let html = fragments.map(file => fs.readFileSync(path.join(project, 'src', 'html', file), 'utf8')).join('\n');
+  let html = fragments.map(file => {
+    const source = fs.readFileSync(path.join(project, 'src', 'html', file), 'utf8');
+    return embedUpdateAnnouncement(project, file, source);
+  }).join('\n');
   html = bundleLibraries(html, output)
     .replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/streamsaver@[^"]+"[^>]*><\/script>/, '')
     .replace('<title>EPhone</title>', '<title>EPhone</title>\n  <script src="mobile-runtime.js" defer></script>');
@@ -130,7 +134,7 @@ try {
   fs.writeFileSync(path.join(output, 'index.html'), html);
 
   fs.copyFileSync(path.join(mobile, 'update.js'), path.join(output, 'force-update.js'));
-  const revision = Number(process.env.EPHONE_WEB_REVISION ?? 2);
+  const revision = Number(process.env.EPHONE_WEB_REVISION ?? 3);
   if (!Number.isSafeInteger(revision) || revision < 1) throw new Error('EPHONE_WEB_REVISION must be a positive integer');
   fs.writeFileSync(path.join(output, 'ephone-web-version.json'), JSON.stringify({ revision }) + '\n');
 
